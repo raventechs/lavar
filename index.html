@@ -760,6 +760,7 @@ var __rtPWA = (function() {
 <div class="modal-overlay" id="adminModal">
   <div class="modal">
     <h3>🛠️ Panel RavenTechs</h3>
+    <a href="muestrario.html" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:12px">🖥️ Muestrario en vivo (pantalla doble) →</a>
     <p style="font-size:12px;color:var(--text2);margin-bottom:16px;">Usuario: <strong id="adminUserEmail"></strong></p>
 
     <div style="margin-bottom:10px;"><label>Sucursales permitidas (1 = plan básico)</label>
@@ -802,9 +803,38 @@ const firebaseConfig = {
   messagingSenderId: "1064006581602",
   appId: "1:1064006581602:web:fb5f0eea1dcff93d7a003b"
 };
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db   = firebase.firestore();
+// ══════════ MUESTRARIO (pantalla doble) ══════════
+// muestrario.html abre la app dos veces: arriba el dueño (su sesión normal) y abajo el empleado por link (?s=CODIGO&muestra=1).
+// El empleado de la muestra usa una app de Firebase con otro nombre: su sesión anónima va a otro almacenamiento y no le
+// cierra la sesión al dueño. Como LavAR no escucha en vivo, el muestrario le avisa al dueño que recargue las ventas.
+// Sin ?muestra=1 todo funciona exactamente igual que siempre.
+const _MQS = new URLSearchParams(location.search);
+const MUESTRA = _MQS.get('muestra') === '1';
+const MUESTRA_CAJA = MUESTRA && !!_MQS.get('s');
+const _fbApp = MUESTRA_CAJA ? firebase.initializeApp(firebaseConfig, 'muestraCaja') : firebase.initializeApp(firebaseConfig);
+const auth = _fbApp.auth();
+const db   = _fbApp.firestore();
+function muestraAviso(tipo, txt, extra) {
+  if (!MUESTRA || parent === window) return;
+  try { parent.postMessage(Object.assign({ rtMuestra: true, tipo, txt: txt || '', vista: MUESTRA_CAJA ? 'caja' : 'dueno' }, extra || {}), location.origin); } catch(_) {}
+}
+if (MUESTRA && !MUESTRA_CAJA) {
+  // Pasa al muestrario el código de empleado de la sucursal activa y recarga las ventas cuando el empleado cobra
+  let _mEnviado = '';
+  setInterval(async () => {
+    if (!currentSucId || currentRole !== 'owner') return;
+    if (_mEnviado === currentSucId) return;
+    try {
+      const sd = await db.collection('sucursales').doc(currentSucId).get();
+      const cod = sd.exists && sd.data().codigo;
+      if (cod) { _mEnviado = currentSucId; muestraAviso('codigos', '', { codigos: [{ cod: String(cod), nombre: sd.data().nombre || 'Sucursal' }] }); }
+    } catch(_) {}
+  }, 1500);
+  window.addEventListener('message', ev => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.rtShell !== true) return;
+    if (ev.data.tipo === 'refrescar' && typeof cargarVentasHoy === 'function') cargarVentasHoy();
+  });
+}
 
   // LOG DE ERRORES — P5 ROBUSTEZ
   function logError(origen, mensaje, extra) {
@@ -895,7 +925,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     // El código se recuerda en el dispositivo (la app instalada abre sin ?s=)
     let codeSuc = params.get('s');
-    try {
+    if (!MUESTRA) try {
       if (codeSuc) localStorage.setItem('lavar_cod_cajero', codeSuc);
       else if (user && !user.isAnonymous) localStorage.removeItem('lavar_cod_cajero');   // dueño iniciando sesión: este dispositivo deja de ser caja
       else if (user) codeSuc = localStorage.getItem('lavar_cod_cajero');                  // cajero anónimo que abre la app instalada sin ?s=
@@ -1159,6 +1189,7 @@ async function registrarVenta() {
     await db.collection('ventas').add(venta);
     if (patente && features.fidelizacion) await actualizarFidel(patente, precio);
     showToast('✅ Venta registrada'); rtChkMarcar('venta');
+    muestraAviso('marca', 'Lavado $' + Number(precio).toLocaleString('es-AR') + (patente ? ' · ' + patente : ''));
     document.getElementById('vPatente').value = '';
     document.getElementById('vPrecio').value  = '';
     document.getElementById('vObs').value     = '';
