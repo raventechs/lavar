@@ -1,5 +1,5 @@
 /* Service Worker — lavAR | RavenTechs | 02/08/2026 */
-var CACHE = 'lavar-pwa-v2';
+var CACHE = 'lavar-pwa-v3';
 var SHELL = ['/', '/index.html', '/manifest.json'];
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(CACHE).then(function(c) {
