@@ -1,7 +1,7 @@
 // sw-lavar.js — Service Worker lavAR v2.3
 // P3 ROBUSTEZ: cache-first para shell, offline completo
 
-const CACHE_NAME = 'lavar-v2.11';
+const CACHE_NAME = 'lavar-v2.12'; // 27/12/2026: diseño base RavenTechs
 const SHELL = [
   '/',
   '/index.html',

@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <!--
-  lavAR v2.5
+  lavAR v2.6
+  v2.6 (27/12/2026): DISEÑO BASE RAVENTECHS en turquesa: Archivo + Atkinson, botones tecla, tarjetas planas, sello, claro/oscuro según el teléfono. Solo aspecto: no toca datos, reglas ni Firebase.
   v2.5 (8/11/2026): TARJETA «TUS PRIMEROS PASOS» en Caja, solo para el dueño y durante la prueba gratis: 4 pasos (primer lavado, Historial, Ver resumen del día, nombre del negocio) que se tildan solos; se puede ocultar. Se guarda en el celular, no toca datos ni reglas.
   Fecha: 2026-10-26
   v2.4: BACKUP ARREGLADO: el automático nunca corría para el dueño y el archivo salía sin sucursales ni fidelización (buscaba por un campo que no existe).
@@ -18,7 +19,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>lavAR — Sistema de Lavadero</title>
-<meta name="theme-color" content="#2E9FC4">
+<meta name="theme-color" content="#12161D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lavAR">
@@ -438,6 +439,74 @@ var __rtPWA = (function() {
 </script>
 <script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
 (function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='#rtDemoCartel{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
+<!-- ══ DISEÑO BASE RAVENTECHS (27/12/2026) · solo aspecto ══ -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* Tema: claro u oscuro según el teléfono. No guarda nada. */
+(function(){
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function aplicar(){var t=mq&&!mq.matches?'light':'dark';document.documentElement.setAttribute('data-rt-tema',t);var c=t==='dark'?'#12161D':'#EEF1F5',m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++)m[i].setAttribute('content',c);}
+  aplicar();document.addEventListener('DOMContentLoaded',aplicar);
+  if(mq){if(mq.addEventListener)mq.addEventListener('change',aplicar);else if(mq.addListener)mq.addListener(aplicar);}
+})();
+</script>
+<style id="raventechs-base">
+@font-face{font-family:"RT Cifras";src:url("fuentes/rt-cifras.woff2") format("woff2");font-display:swap;unicode-range:U+0030-0039,U+002C,U+002E,U+0024,U+0025}
+:root{
+  --accent:#2CCDB8;--accent2:#1FA897;--on-acc:#03231F;
+  --bg:#12161D;--bg2:#1B212B;--bg3:#252C38;--card:#1B212B;--border:#333C4A;--text:#EDF0F5;--text2:#9AA3B2;
+  --rt-titulo:"Archivo","Atkinson Hyperlegible",system-ui,sans-serif;--rt-cifras:"RT Cifras","Archivo",system-ui,sans-serif;
+}
+html[data-rt-tema="light"]{
+  --accent:#0B7A6D;--accent2:#085E54;--on-acc:#FFFFFF;
+  --bg:#EEF1F5;--bg2:#FFFFFF;--bg3:#E3E8EF;--card:#FFFFFF;--border:#C9D1DD;--text:#141A23;--text2:#566173;
+  --success:#1E8550;--warning:#A8650A;--danger:#C0392B;
+}
+body{background-image:none!important;background-color:var(--bg)!important}
+body,input,button,select,textarea{font-family:"Atkinson Hyperlegible",system-ui,sans-serif!important}
+h1,h3,.card-title,.header-logo,.loading-title,.logo-text,.app-title{font-family:var(--rt-titulo)!important;font-stretch:112%;letter-spacing:-.01em!important}
+.stat-num,#totalDisplay,[id*="total"],.total-amount,#pinModal .pin-display{font-family:var(--rt-cifras)!important;font-stretch:112%;font-variant-numeric:tabular-nums}
+#loadingScreen{background:#12161D!important}
+#loadingScreen .loading-title{color:#2CCDB8!important}
+/* Entrada */
+#loginScreen{background:var(--bg)}
+.login-card{border-radius:16px!important;box-shadow:0 10px 32px rgba(20,26,35,.10)}
+.login-card h1{color:var(--text)!important}
+.login-card::after{content:"Hecho por RavenTechs";display:block;margin:18px auto 0;padding-left:22px;width:max-content;font:600 13px/18px var(--rt-titulo);font-stretch:112%;color:var(--text2);background:no-repeat left center/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23768194' d='M6 30 L18 14 Q24 7 32 10 L44 14 L33 18 Q36 26 30 33 L22 41 L20 33 L10 36 Z'/%3E%3C/svg%3E")}
+/* Teclas */
+.btn{transition:transform .08s,box-shadow .08s!important}
+.btn-primary,.btn-tomate{background:var(--accent)!important;color:var(--on-acc)!important;border:1.5px solid color-mix(in srgb,var(--accent) 72%,#000)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 55%,#000)!important;border-radius:12px!important;font-weight:700!important}
+.btn-primary:hover{background:var(--accent)!important}
+.btn-ghost{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;box-shadow:0 3px 0 var(--border)!important}
+.btn-google{background:#fff!important;color:#141A23!important;border:1px solid #C9D1DD!important;box-shadow:0 3px 0 #C9D1DD!important}
+.btn-success{box-shadow:0 3px 0 color-mix(in srgb,var(--success) 55%,#000)!important}
+.btn-danger{box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 55%,#000)!important}
+.btn-warning{box-shadow:0 3px 0 color-mix(in srgb,var(--warning) 55%,#000)!important}
+.btn-wa{background:#25A35A!important;box-shadow:0 3px 0 #145C32!important}
+.pin-btn{box-shadow:0 3px 0 var(--border)}
+.btn:active,.pin-btn:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--border)!important}
+/* Encabezado y pestañas */
+header{background:#141A23!important;border-bottom:1px solid #2A313D!important;box-shadow:none!important}
+html:not([data-rt-tema="light"]) header{background:#0C0F14!important}
+header .header-logo{color:#2CCDB8!important}
+header .header-suc{background:#252C38!important;color:#C6CDD8!important;border-color:#333C4A!important}
+header .header-role{color:#41C483!important}
+header .btn-ghost{background:#252C38!important;color:#EDF0F5!important;border-color:#333C4A!important;box-shadow:0 3px 0 #0A0D12!important}
+nav{background:var(--bg2)!important}
+.nav-tab.active{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+/* Tarjetas planas */
+.card,.modal,.login-card{box-shadow:none;border:1px solid var(--border)!important}
+.stat-box{border:1px solid var(--border)}
+.stat-num{color:var(--text)!important}
+html[data-rt-tema="light"] .badge-green{background:rgba(30,133,80,.12)!important}
+html[data-rt-tema="light"] .badge-blue{background:rgba(11,122,109,.12)!important}
+html[data-rt-tema="light"] .badge-gold,html[data-rt-tema="light"] .plus-tag{background:rgba(168,101,10,.12)!important}
+html[data-rt-tema="light"] .modal-overlay{background:rgba(20,26,35,.45)}
+html[data-rt-tema="light"] .toast{box-shadow:0 6px 20px rgba(20,26,35,.15)!important}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div id="offlineBanner" style="display:none;background:#7c3200;color:#ffd9b3;font-size:0.8rem;font-weight:600;text-align:center;padding:6px 12px;">📴 Sin conexión — las ventas se guardan localmente y se sincronizan al reconectar</div>
